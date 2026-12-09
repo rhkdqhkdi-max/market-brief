@@ -43,10 +43,10 @@ h1{font-size:clamp(28px,4.2vw,44px);line-height:1.12;letter-spacing:-.025em;font
 .hero{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px;padding:26px 0 8px}
 .chartbox h2,.sec h2{font-size:18px;font-weight:800;margin:0 0 4px;letter-spacing:-.01em}
 .sub{color:var(--mute);font-size:14px;margin:0 0 10px}
-.fig{position:relative;height:320px}
+.fig{position:relative;height:320px;touch-action:pan-y}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .fig text{font:13px Pretendard,system-ui,sans-serif;fill:var(--mute)}
-.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-120%);opacity:0;transition:opacity .12s}
+.tip{position:absolute;pointer-events:none;white-space:pre!important;line-height:1.45;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-120%);opacity:0;transition:opacity .12s}
 .big{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--line)}
 .bigrow{display:grid;grid-template-columns:1fr auto;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line);gap:4px 12px}
 .bigrow .nm{font-weight:700;font-size:16px}
@@ -124,7 +124,7 @@ body,.tile,.bell,.chip,.askf textarea{transition:background-color .2s,color .2s,
 .nav a:hover,.nav a.on{color:var(--ink);border-bottom-color:var(--ink)}
 .nav a:focus-visible{outline:2px solid var(--up);outline-offset:-2px}
 #kospi-chart,#rank-sec,#rates-sec,#news-sec,#cal-sec,#ask{scroll-margin-top:56px}
-html{scroll-behavior:smooth;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{overflow-x:hidden;scroll-behavior:smooth;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 input,textarea,select{font-size:16px!important}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 /* 갱신 안 됨·지난 기록 안내 */
@@ -7078,8 +7078,9 @@ const move=e=>{
   const r=fig.getBoundingClientRect(),px=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
   let i=0;pts.forEach((p,j)=>{if(Math.abs(p[0]-px)<Math.abs(pts[i][0]-px))i=j;});
   const prev=i?K[i-1][1]:null, d=prev?(K[i][1]-prev)/prev*100:null;
-  const q=B[i];tip.textContent=`${q[0]}  종가 ${num(q[4])}${d===null?'':` (${d>0?'+':''}${d.toFixed(2)}%)`}  ·  시 ${num(q[1])} 고 ${num(q[2])} 저 ${num(q[3])}`;
-  tip.style.left=Math.min(Math.max(pts[i][0],70),r.width-70)+'px';tip.style.top=pts[i][1]+'px';tip.style.opacity=1;
+  const q=B[i];tip.textContent=`${q[0]}  종가 ${num(q[4])}${d===null?'':` (${d>0?'+':''}${d.toFixed(2)}%)`}
+시 ${num(q[1])} · 고 ${num(q[2])} · 저 ${num(q[3])}`;
+  const hw=tip.offsetWidth/2+4;tip.style.left=Math.min(Math.max(pts[i][0],hw),r.width-hw)+'px';tip.style.top=pts[i][1]+'px';tip.style.opacity=1;
   const h=svg.querySelector('#hair');if(h){h.setAttribute('x1',pts[i][0]);h.setAttribute('x2',pts[i][0]);h.setAttribute('opacity',1);}
 };
 const hide=()=>{tip.style.opacity=0;const h=svg.querySelector('#hair');if(h)h.setAttribute('opacity',0);};
