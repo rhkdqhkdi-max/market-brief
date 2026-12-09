@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="시장 브리핑">
 <meta name="theme-color" content="#0e1116">
 <title>오늘의 시장 브리핑</title>
-<meta name="claude:search" content="매일 아침 보는 시장 브리핑 대시보드. 코스피·코스닥·나스닥·S&amp;P500·다우 지수와 환율, 유가, 금, 비트코인을 등락 색과 함께 보여 주고, 코스피 최근 흐름 차트와 오늘의 경제 뉴스, 이번 주 일정을 한 페이지에 정리한다. 증권 앱 시세판이나 경제신문 마켓면과 비슷한 모습이다.">
+<meta name="claude:search" content="매일 아침 보는 시장 브리핑 대시보드. 코스피·코스닥·나스닥·S&amp;P500·다우 지수와 환율, 유가, 금, 비트코인을 등락 색과 함께 보여 주고, 코스피 최근 흐름 차트와 오늘의 경제 뉴스, 이번 주 일정을 한 페이지에 정리하고, 맨 아래에서 브리핑 내용을 Claude에게 질문할 수 있다. 증권 앱 시세판이나 경제신문 마켓면과 비슷한 모습이다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
 /* VOICE work: 경제신문 마켓면처럼 정돈되고 빠르게 읽힌다
@@ -91,6 +91,19 @@ footer a{color:inherit}
 .new{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:10px;background:#e0262b;color:#fff;font-size:11px;font-weight:800;vertical-align:3px}
 @media(prefers-reduced-motion:no-preference){.badge:not([hidden]){animation:pop .5s ease-out}}
 @keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.ask{padding:34px 0 6px;border-top:1px solid var(--line);margin-top:26px}
+.log{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.msg{max-width:min(720px,92%);padding:11px 14px;border-radius:14px;font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--ink);color:var(--bg);border-bottom-right-radius:4px}
+.msg.ai{align-self:flex-start;background:var(--panel);border-bottom-left-radius:4px}
+.msg.err{color:var(--up)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.chip{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:20px;background:var(--bg);color:var(--ink);font:500 14px Pretendard,system-ui,sans-serif;cursor:pointer}
+.chip:disabled,.askf button:disabled{opacity:.5;cursor:default}
+.askf{display:flex;gap:8px;align-items:flex-end}
+.askf textarea{flex:1;min-height:48px;max-height:160px;resize:vertical;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px/1.45 Pretendard,system-ui,sans-serif}
+.askf textarea:focus-visible,.chip:focus-visible{outline:2px solid var(--up);outline-offset:1px}
+.askf a.ok{display:inline-flex;align-items:center;text-decoration:none}
 @keyframes draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
 </style>
 </head>
@@ -138,6 +151,23 @@ footer a{color:inherit}
       <ul class="cal" id="cal"></ul>
       <div class="gym" id="gym-sec"><h3>헬스장 운영 체크</h3><ul id="gym"></ul></div>
     </div>
+  </section>
+
+  <section class="sec ask" id="ask">
+    <h2>궁금한 점 물어보기</h2>
+    <p class="sub">오늘 브리핑 내용을 바탕으로 Claude가 답한다. 투자 권유는 하지 않는다.</p>
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="chips" id="chips">
+      <button type="button" class="chip">오늘 시장 3줄로 요약해줘</button>
+      <button type="button" class="chip">헬스장 운영에 영향 있는 건 뭐야?</button>
+      <button type="button" class="chip">금리 인상이 회원 결제에 주는 영향은?</button>
+      <button type="button" class="chip">내일 꼭 챙겨볼 일정은?</button>
+    </div>
+    <form class="askf" id="askf">
+      <textarea id="q" rows="2" placeholder="예: 환율이 오르면 운동기구 가격도 오를까?" aria-label="질문 입력"></textarea>
+      <button type="submit" class="ok" id="send">보내기</button>
+    </form>
+    <p class="note" id="asknote"></p>
   </section>
 </main>
 
@@ -532,6 +562,42 @@ const move=e=>{
 };
 const hide=()=>{tip.style.opacity=0;const h=svg.querySelector('#hair');if(h)h.setAttribute('opacity',0);};
 fig.addEventListener('pointermove',move);fig.addEventListener('touchstart',move,{passive:true});fig.addEventListener('pointerleave',hide);
+
+// 질문하기: claude.ai 안에서는 보는 사람의 Claude(sample)로 답하고, 그 밖(홈 화면 웹앱)에서는 claude.ai 대시보드로 보낸다
+const ARTIFACT_URL='https://claude.ai/artifact/DhCtTBWDptXGL5UtAyiuf1#ask';
+const log=$('log'),qEl=$('q'),sendBtn=$('send'),note=$('asknote'),chips=[...document.querySelectorAll('.chip')];
+const hist=[];let sample=null,busy=false;
+const add=(cls,text)=>{const d=document.createElement('div');d.className='msg '+cls;d.textContent=text;log.appendChild(d);return d;};
+const setBusy=b=>{busy=b;sendBtn.disabled=b;chips.forEach(c=>c.disabled=b);};
+const context=()=>JSON.stringify({기준:D.asOf,제목:D.headline,요약:D.lede,핵심지표:D.key,시세판:D.board,코스피흐름:D.kospi,금리요약:D.ratesub,금리:D.rates,뉴스:D.news,일정:D.cal,헬스장체크:D.gym,출처:D.src});
+const SYS='너는 \'오늘의 시장 브리핑\' 대시보드의 질문 도우미다. 읽는 사람은 서울 교대역 헬스장 지점장과 직원·지인이다.\n'+
+ '규칙: 한국어로, 문장은 \'~다.\'로 끝낸다. 6문장 안팎으로 짧고 쉽게. 마크다운 기호(#, **, 표)는 쓰지 말고 줄바꿈과 \'- \' 목록만 쓴다.\n'+
+ '아래 브리핑 데이터를 우선 근거로 쓰고, 숫자를 말할 땐 기준 시각을 함께 말한다. 데이터에 없는 최신 사실은 모른다고 말하고 일반 지식은 일반론이라고 밝힌다.\n'+
+ '특정 종목·코인 매수·매도 같은 개인 투자 조언은 하지 않는다. 헬스장 운영과 연결할 수 있으면 실용적으로 연결한다.\n\n브리핑 데이터(JSON):\n';
+async function ask(text){
+  text=text.trim();if(!text||busy)return;
+  if(!sample){if(!inClaude)location.href=ARTIFACT_URL;else note.textContent='질문 기능을 준비하는 중이다. 잠시 뒤 다시 보내 달라.';return;}
+  add('me',text);qEl.value='';setBusy(true);
+  const out=add('ai','생각하는 중…');
+  const msgs=[...hist.slice(-8),{role:'user',content:text}];
+  msgs[0]={role:msgs[0].role,content:(msgs[0].role==='user'?SYS+context()+'\n\n질문: ':'')+msgs[0].content};
+  if(msgs[0].role!=='user')msgs.unshift({role:'user',content:SYS+context()+'\n\n(이어지는 대화)'});
+  try{
+    const r=await sample(msgs,{cache:false,onText:({text:t})=>{out.textContent=t;}});
+    out.textContent=r.text||'답을 받지 못했다.';
+    hist.push({role:'user',content:text},{role:'assistant',content:r.text||''});
+  }catch(e){
+    out.classList.add('err');
+    out.textContent=e&&e.code==='rate_limited'?'질문이 많아 잠시 쉬어야 한다. 1분 뒤 다시 물어봐 달라.':e&&e.code==='not_granted'?'Claude 사용 허락이 필요하다. 다시 보내면 허락 창이 뜬다.':'답을 받지 못했다. 잠시 뒤 다시 시도해 달라.';
+  }finally{setBusy(false);}
+}
+$('askf').addEventListener('submit',e=>{e.preventDefault();ask(qEl.value);});
+qEl.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();ask(qEl.value);}});
+chips.forEach(c=>c.addEventListener('click',()=>ask(c.textContent)));
+const inClaude=!!(window.claude&&window.claude.use);
+note.textContent=inClaude?'claude.ai에 로그인한 상태에서 답한다. 처음 한 번은 사용 허락 창이 뜬다.':'이 앱에서는 질문을 보내면 claude.ai 대시보드의 질문 칸으로 이동한다(claude.ai 로그인 필요).';
+if(!inClaude)sendBtn.textContent='claude.ai에서 묻기';
+if(inClaude)window.claude.use('sample').then(s=>{sample=s;if(!s){note.textContent='claude.ai에 로그인해야 질문할 수 있다.';setBusy(true);}}).catch(()=>{note.textContent='지금은 질문 기능을 쓸 수 없다.';setBusy(true);});
 }
 </script>
 <script src="pwa.js"></script>
