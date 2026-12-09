@@ -22,3 +22,11 @@ self.addEventListener('notificationclick', e => {
     return self.clients.openWindow(e.notification.data.url || './');
   }));
 });
+
+// 화면(페이지)과 웹앱 스크립트는 항상 서버에서 새로 받는다 — 폰 캐시 때문에 지난 화면이 보이지 않게
+self.addEventListener('fetch', e => {
+  const r = e.request, p = new URL(r.url).pathname;
+  if (r.method !== 'GET') return;
+  if (r.mode === 'navigate' || /\/(pwa\.js|manifest\.webmanifest)$/.test(p))
+    e.respondWith(fetch(r.url, { cache: 'no-store', credentials: 'same-origin' }).catch(() => fetch(r)));
+});

@@ -31,6 +31,13 @@
       .catch(() => { $('pwa-sub').select(); msg('코드 칸을 길게 눌러 전체 선택 후 복사해 달라.'); });
   });
 
+  // 홈 화면 앱은 다시 열어도 새로고침되지 않는다: 10분 넘게 닫혀 있었으면 다시 연 순간 최신으로 새로고침
+  let hiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) hiddenAt = Date.now();
+    else if (hiddenAt && Date.now() - hiddenAt > 10 * 60000) location.reload();
+  });
+
   // '확인했어요'를 누르거나 새 소식이 없으면 아이콘 숫자도 지운다
   const ok = $('ok'); if (ok) ok.addEventListener('click', clearBadge);
   const badge = $('badge'); if (!badge || badge.hidden) clearBadge();
