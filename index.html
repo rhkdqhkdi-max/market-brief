@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="시장 브리핑">
 <meta name="theme-color" content="#0e1116">
+<script>try{var t=localStorage.getItem("mb-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>오늘의 시장 브리핑</title>
 <meta name="claude:search" content="매일 아침 보는 시장 브리핑 대시보드. 코스피·코스닥·나스닥·S&amp;P500·다우 지수와 환율, 유가, 금, 비트코인을 등락 색과 함께 보여 주고, 코스피 최근 흐름 차트와 오늘의 경제 뉴스, 이번 주 일정을 한 페이지에 정리하고, 맨 아래에서 브리핑 내용을 Claude에게 질문할 수 있다. 증권 앱 시세판이나 경제신문 마켓면과 비슷한 모습이다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
@@ -74,10 +75,12 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 0 34px;colo
 footer a{color:inherit}
 @media(min-width:861px){#cal-sec{position:sticky;top:16px;align-self:start}}
 @media(max-width:860px){.hero,.cols{grid-template-columns:minmax(0,1fr)}.fig{height:260px}}
-@media(max-width:600px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{padding:12px}.tile .v{font-size:20px}h1{margin-top:10px}}
+@media(max-width:600px){.stamp{font-size:12px;max-width:7.5em;line-height:1.3;text-align:right}.board{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{padding:12px}.tile .v{font-size:20px}h1{margin-top:10px}}
 @media(prefers-reduced-motion:reduce){.tip{transition:none}#line{animation:none!important}}
 .right{display:flex;align-items:center;gap:12px}
 .bell{position:relative;display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--bg);color:var(--ink);cursor:pointer}
+.right{gap:8px}
+body,.tile,.bell,.chip,.askf textarea{transition:background-color .2s,color .2s,border-color .2s}
 .bell:focus-visible,.ok:focus-visible{outline:2px solid var(--up);outline-offset:2px}
 .badge{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e0262b;color:#fff;font-size:12px;font-weight:800;line-height:20px;text-align:center;border:2px solid var(--bg)}
 .badge[hidden],.notice[hidden],.new[hidden]{display:none}
@@ -110,7 +113,7 @@ footer a{color:inherit}
 </head>
 <body>
 <header class="wrap">
-  <div class="top"><span class="brand">오늘의 시장 브리핑</span><span class="right"><span class="stamp" id="stamp"></span><button class="bell" id="bell" type="button" aria-label="업데이트 알림" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.3 15.4A1 1 0 0 0 5.2 17h13.6a1 1 0 0 0 .9-1.6L18 12.6V9a6 6 0 0 0-6-6Zm-2.4 15.5a2.5 2.5 0 0 0 4.8 0Z" fill="currentColor"/></svg><span class="badge" id="badge" hidden></span></button></span></div>
+  <div class="top"><span class="brand">오늘의 시장 브리핑</span><span class="right"><span class="stamp" id="stamp"></span><button class="bell" id="theme" type="button"><svg id="themeic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"></svg></button><button class="bell" id="bell" type="button" aria-label="업데이트 알림" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.3 15.4A1 1 0 0 0 5.2 17h13.6a1 1 0 0 0 .9-1.6L18 12.6V9a6 6 0 0 0-6-6Zm-2.4 15.5a2.5 2.5 0 0 0 4.8 0Z" fill="currentColor"/></svg><span class="badge" id="badge" hidden></span></button></span></div>
   <div class="notice" id="notice" hidden>
     <div class="nhead"><span class="dot"></span><b id="ntitle"></b><span class="ntime" id="ntime"></span></div>
     <ul id="npts"></ul>
@@ -611,6 +614,19 @@ note.textContent=inClaude?'claude.ai에 로그인한 상태에서 답한다. 처
 if(!inClaude&&!ASK_API){$('askf').hidden=true;$('chips').hidden=true;const a=document.createElement('a');a.className='ok';a.href=ARTIFACT_URL;a.textContent='Claude 앱에서 질문하기';a.style.cssText='display:inline-flex;align-items:center;text-decoration:none';$('askf').after(a);}
 if(inClaude)window.claude.use('sample').then(s=>{sample=s;if(!s){note.textContent='claude.ai에 로그인해야 질문할 수 있다.';setBusy(true);}}).catch(()=>{note.textContent='지금은 질문 기능을 쓸 수 없다.';setBusy(true);});
 }
+
+// 화면 테마: 자동(폰 설정) → 라이트 → 다크, 폰에 기억
+{const root=document.documentElement,btn=document.getElementById('theme'),ic=document.getElementById('themeic'),mq=matchMedia('(prefers-color-scheme: dark)');
+const TL={auto:'자동(폰 설정 따름)',light:'라이트',dark:'다크'};
+const IC={auto:'<circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.8a8.2 8.2 0 0 0 0 16.4Z" fill="currentColor"/>',
+light:'<circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+dark:'<path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z" fill="currentColor"/>'};
+let cur;try{cur=localStorage.getItem('mb-theme')}catch(e){}if(!TL[cur])cur='auto';
+const apply=()=>{if(cur==='auto')delete root.dataset.theme;else root.dataset.theme=cur;
+ ic.innerHTML=IC[cur];btn.setAttribute('aria-label','화면 테마: '+TL[cur]+'. 눌러서 바꾸기');btn.title='테마: '+TL[cur];
+ const m=document.querySelector('meta[name=theme-color]');if(m)m.content=(cur==='dark'||(cur==='auto'&&mq.matches))?'#0e1116':'#ffffff';};
+btn.addEventListener('click',()=>{cur={auto:'light',light:'dark',dark:'auto'}[cur];try{localStorage.setItem('mb-theme',cur)}catch(e){}apply();});
+mq.addEventListener('change',apply);apply();}
 </script>
 <script src="pwa.js"></script>
 </body>
