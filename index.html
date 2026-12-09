@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="시장 브리핑">
+<meta name="theme-color" content="#0e1116">
+<title>오늘의 시장 브리핑</title>
+<meta name="claude:search" content="매일 아침 보는 시장 브리핑 대시보드. 코스피·코스닥·나스닥·S&amp;P500·다우 지수와 환율, 유가, 금, 비트코인을 등락 색과 함께 보여 주고, 코스피 최근 흐름 차트와 오늘의 경제 뉴스, 이번 주 일정을 한 페이지에 정리한다. 증권 앱 시세판이나 경제신문 마켓면과 비슷한 모습이다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+<style>
+/* VOICE work: 경제신문 마켓면처럼 정돈되고 빠르게 읽힌다
+   IDEA 증권사 객장 시세판: 숫자가 주인공, 상승 빨강·하락 파랑(한국식)
+   PICTURE 코스피 최근 3주 흐름 차트, 오늘 값이 끝점에 크게
+   COLOUR 흰 바탕, 먹색 글자, 상승 #e0262b, 하락 #1f5fd6, 밤에는 #0e1116
+   TYPE Pretendard 800 숫자 + Pretendard 본문
+   LAYOUT 노트북: 제목 줄 → 차트(좌 2/3)+핵심 지표(우) → 시세판 → 뉴스·일정 2단 / 폰: 세로로 쌓음 */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#0b0d12,#eef0f4);--mute:light-dark(#5b6270,#9aa2b1);--line:light-dark(#e3e6eb,#252a33);--panel:light-dark(#f5f6f8,#161a21);--up:light-dark(#e0262b,#ff5a5f);--dn:light-dark(#1f5fd6,#5b8fff);--flat:var(--mute)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{border-bottom:2px solid var(--ink);padding:22px 0 14px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 20px}
+.brand{font-weight:800;font-size:17px;letter-spacing:-.01em}
+.stamp{color:var(--mute);font-size:14px}
+h1{font-size:clamp(28px,4.2vw,44px);line-height:1.12;letter-spacing:-.025em;font-weight:800;margin:14px 0 6px;text-wrap:balance}
+.lede{color:var(--mute);margin:0;max-width:68ch}
+.hero{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px;padding:26px 0 8px}
+.chartbox h2,.sec h2{font-size:18px;font-weight:800;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:14px;margin:0 0 10px}
+.fig{position:relative;height:320px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig text{font:13px Pretendard,system-ui,sans-serif;fill:var(--mute)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-120%);opacity:0;transition:opacity .12s}
+.big{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--line)}
+.bigrow{display:grid;grid-template-columns:1fr auto;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line);gap:4px 12px}
+.bigrow .nm{font-weight:700;font-size:16px}
+.bigrow .v{font-weight:800;font-size:clamp(26px,3vw,34px);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.bigrow .ch{grid-column:2;text-align:right;font-weight:700;font-size:15px;white-space:nowrap}
+.bigrow .when{grid-column:1;grid-row:2;color:var(--mute);font-size:13px}
+.up{color:var(--up)}.dn{color:var(--dn)}.flat{color:var(--flat)}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:22px 0 6px}
+.tile{background:var(--bg);padding:14px 16px 13px}
+.tile .nm{font-size:14px;font-weight:700}
+.tile .tag{color:var(--mute);font-size:13px;font-weight:500;margin-left:4px}
+.tile .v{font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:4px 0 0;white-space:nowrap}
+.tile .ch{font-size:14px;font-weight:700;white-space:nowrap}
+.tile .when{color:var(--mute);font-size:13px;margin-top:2px}
+.note{color:var(--mute);font-size:13px;margin:6px 0 0}
+.cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:36px;padding:30px 0 10px}
+.news{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}
+.news li{padding:12px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:2px 12px}
+.news .k{grid-row:span 2;font-size:13px;font-weight:700;padding:2px 8px;border-radius:4px;background:var(--panel);height:max-content;white-space:nowrap}
+.news .t{font-weight:600;line-height:1.4}
+.news .s{color:var(--mute);font-size:13px;grid-column:2}
+.news>li>.k{grid-row:span 3}
+.news .pts{grid-column:2;margin:6px 0 4px;padding:0;list-style:none;border:0}
+.news .pts li{display:block;padding:2px 0 2px 14px;border:0;position:relative;font-size:15px;line-height:1.5}
+.news .pts li::before{content:"";position:absolute;left:2px;top:.72em;width:5px;height:5px;border-radius:50%;background:var(--mute)}
+.cal{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}
+.cal li{display:grid;grid-template-columns:5.2em 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.cal .d{font-weight:800;white-space:nowrap}
+.cal .x{color:var(--mute);font-size:14px;display:block;margin-top:2px}
+.gym{background:var(--panel);border-radius:10px;padding:16px 18px;margin-top:22px}
+.gym h3{margin:0 0 8px;font-size:16px;font-weight:800}
+.gym ul{margin:0;padding-left:1.1em}
+.gym li{margin:6px 0;font-size:15px}
+footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 0 34px;color:var(--mute);font-size:13px}
+footer a{color:inherit}
+@media(min-width:861px){#cal-sec{position:sticky;top:16px;align-self:start}}
+@media(max-width:860px){.hero,.cols{grid-template-columns:minmax(0,1fr)}.fig{height:260px}}
+@media(max-width:600px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{padding:12px}.tile .v{font-size:20px}h1{margin-top:10px}}
+@media(prefers-reduced-motion:reduce){.tip{transition:none}#line{animation:none!important}}
+.right{display:flex;align-items:center;gap:12px}
+.bell{position:relative;display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--bg);color:var(--ink);cursor:pointer}
+.bell:focus-visible,.ok:focus-visible{outline:2px solid var(--up);outline-offset:2px}
+.badge{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e0262b;color:#fff;font-size:12px;font-weight:800;line-height:20px;text-align:center;border:2px solid var(--bg)}
+.badge[hidden],.notice[hidden],.new[hidden]{display:none}
+.notice{margin:14px 0 4px;padding:14px 16px;border:1.5px solid var(--up);border-radius:12px;background:color-mix(in srgb,var(--up) 7%,var(--bg))}
+.nhead{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:16px}
+.ntime{color:var(--mute);font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;background:#e0262b;flex:none}
+.notice ul{margin:8px 0 12px;padding-left:1.1em}
+.notice li{margin:4px 0;font-size:15px}
+.ok{min-height:44px;padding:0 18px;border:0;border-radius:8px;background:var(--ink);color:var(--bg);font:700 15px Pretendard,system-ui,sans-serif;cursor:pointer}
+.new{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:10px;background:#e0262b;color:#fff;font-size:11px;font-weight:800;vertical-align:3px}
+@media(prefers-reduced-motion:no-preference){.badge:not([hidden]){animation:pop .5s ease-out}}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="top"><span class="brand">오늘의 시장 브리핑</span><span class="right"><span class="stamp" id="stamp"></span><button class="bell" id="bell" type="button" aria-label="업데이트 알림" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.3 15.4A1 1 0 0 0 5.2 17h13.6a1 1 0 0 0 .9-1.6L18 12.6V9a6 6 0 0 0-6-6Zm-2.4 15.5a2.5 2.5 0 0 0 4.8 0Z" fill="currentColor"/></svg><span class="badge" id="badge" hidden></span></button></span></div>
+  <div class="notice" id="notice" hidden>
+    <div class="nhead"><span class="dot"></span><b id="ntitle"></b><span class="ntime" id="ntime"></span></div>
+    <ul id="npts"></ul>
+    <button class="ok" id="ok" type="button">확인했어요</button>
+  </div>
+  <h1 id="headline"></h1>
+  <p class="lede" id="lede"></p>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="chartbox" id="kospi-chart">
+      <h2>코스피 최근 흐름</h2>
+      <p class="sub" id="chartsub"></p>
+      <div class="fig" id="fig"><svg id="svg" role="img" aria-label="코스피 일별 종가 선 그래프"></svg><div class="tip" id="tip"></div></div>
+    </div>
+    <div class="big" id="key"></div>
+  </section>
+
+  <section id="board-sec">
+    <div class="board" id="board"></div>
+    <p class="note">빨강은 상승, 파랑은 하락이다(국내 증권 앱과 같은 색). 각 칸 아래 시각은 그 값의 기준 시각이다.</p>
+  </section>
+
+  <section class="sec" id="rates-sec" style="padding-top:26px">
+    <h2>금리</h2>
+    <p class="sub" id="ratesub"></p>
+    <div class="board rates" id="rates" style="margin-top:4px"></div>
+    <p class="note">금리 변동은 %p(퍼센트포인트)로 표시한다. 지표마다 발표일이 달라 기준일을 함께 적었다.</p>
+  </section>
+
+  <section class="cols">
+    <div class="sec" id="news-sec">
+      <h2>오늘 볼 뉴스</h2>
+      <ul class="news" id="news"></ul>
+    </div>
+    <div class="sec" id="cal-sec">
+      <h2>이번 주 일정</h2>
+      <ul class="cal" id="cal"></ul>
+      <div class="gym" id="gym-sec"><h3>헬스장 운영 체크</h3><ul id="gym"></ul></div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p id="src"></p>
+  <p>참고용 정보이며 투자 권유가 아니다. 장중 수치는 기준 시각 이후 달라질 수 있다.</p>
+</footer>
+
+<!-- 매일 이 블록만 바꾸면 페이지 전체가 갱신된다 -->
+<script id="data" type="application/json">
+{
+  "date": "2026-12-09",
+  "asOf": "12월 9일(수) 15:36 기준",
+  "updatedAt": "2026-12-09T15:42+09:00",
+  "alert": {
+    "title": "알림 테스트 (15:42) · 12월 9일 장 마감 업데이트",
+    "pts": [
+      "코스피가 5,260.88(-1.27%)에 마감했다. 외국인이 9,209억원 순매도했다.",
+      "원·달러 환율은 1,320원대로 소폭 올랐고, 코스닥은 724.63(-0.67%)으로 마감했다.",
+      "내일(10일) 새벽 미국 금리 결정, 오전 9시 철도 총파업 예고가 변수다."
+    ],
+    "sections": [
+      "board-sec",
+      "kospi-chart",
+      "news-sec"
+    ]
+  },
+  "headline": "코스피 1.27% 하락 마감, 외국인 9천억원대 순매도",
+  "lede": "미국 금리 결정을 앞둔 관망 심리 속에 코스피가 5,260.88로 장을 마쳤다. 환율은 1,320원대로 소폭 올랐고, 미국 증시는 전날(8일) 상승 마감한 상태다.",
+  "key": [
+    {
+      "nm": "코스피",
+      "v": "5,260.88",
+      "d": -67.53,
+      "p": -1.27,
+      "when": "12/9 장 마감"
+    },
+    {
+      "nm": "나스닥",
+      "v": "24,026.11",
+      "d": 200.07,
+      "p": 0.84,
+      "when": "12/8(월) 뉴욕 종가"
+    },
+    {
+      "nm": "원·달러 환율",
+      "v": "1,320.03원",
+      "d": 1.72,
+      "p": 0.13,
+      "when": "12/9 15:35"
+    }
+  ],
+  "board": [
+    {
+      "nm": "코스피200",
+      "v": "808.73",
+      "d": -13.59,
+      "p": -1.65,
+      "when": "12/9 장 마감"
+    },
+    {
+      "nm": "코스닥",
+      "v": "724.63",
+      "d": -4.9,
+      "p": -0.67,
+      "when": "12/9 장 마감"
+    },
+    {
+      "nm": "S&P 500",
+      "v": "7,257.08",
+      "d": 34.54,
+      "p": 0.48,
+      "when": "12/8 뉴욕 종가"
+    },
+    {
+      "nm": "다우",
+      "v": "50,738.80",
+      "d": 318.19,
+      "p": 0.63,
+      "when": "12/8 뉴욕 종가"
+    },
+    {
+      "nm": "국제유가",
+      "tag": "WTI",
+      "v": "$82.39",
+      "d": 0.8,
+      "p": 0.98,
+      "when": "12/9 14:15"
+    },
+    {
+      "nm": "금",
+      "tag": "온스",
+      "v": "$3,800.60",
+      "d": 15.8,
+      "p": 0.42,
+      "when": "12/9 14:15"
+    },
+    {
+      "nm": "비트코인",
+      "tag": "원화",
+      "v": "6,271만원",
+      "d": 35.91,
+      "dUnit": "만원",
+      "p": 0.58,
+      "when": "12/9 15:17"
+    },
+    {
+      "nm": "공포지수",
+      "tag": "VIX",
+      "v": "21.83",
+      "d": -1.43,
+      "p": -6.15,
+      "when": "12/8 뉴욕 마감"
+    }
+  ],
+  "kospi": [
+    [
+      "11/20",
+      4869.96
+    ],
+    [
+      "11/23",
+      4708.54
+    ],
+    [
+      "11/24",
+      5006.03
+    ],
+    [
+      "11/25",
+      4697.51
+    ],
+    [
+      "11/26",
+      4711.21
+    ],
+    [
+      "11/27",
+      4915.68
+    ],
+    [
+      "11/30",
+      5221.17
+    ],
+    [
+      "12/1",
+      5284.58
+    ],
+    [
+      "12/2",
+      5348.86
+    ],
+    [
+      "12/3",
+      5518.27
+    ],
+    [
+      "12/4",
+      5241.55
+    ],
+    [
+      "12/7",
+      5223.94
+    ],
+    [
+      "12/8",
+      5328.41
+    ],
+    [
+      "12/9",
+      5260.88
+    ]
+  ],
+  "ratesub": "한국은행은 11/26 기준금리를 3.25%로 올렸고, 미국은 12/10(목) 새벽 금리 결정에서 0.25%p 인상 전망이 우세하다.",
+  "rates": [
+    {
+      "nm": "한국 기준금리",
+      "v": "3.25%",
+      "d": 0.25,
+      "when": "11/26 인상"
+    },
+    {
+      "nm": "미국 기준금리",
+      "v": "3.75~4.00%",
+      "d": 0,
+      "when": "10/29 동결 · 12/10 결정"
+    },
+    {
+      "nm": "미 국채 10년",
+      "v": "5.010%",
+      "d": 0,
+      "when": "12/8 기준"
+    },
+    {
+      "nm": "국고채 3년",
+      "v": "3.682%",
+      "d": -0.022,
+      "when": "12/8 기준"
+    },
+    {
+      "nm": "CD 91일",
+      "v": "3.410%",
+      "d": 0,
+      "when": "12/8 기준"
+    },
+    {
+      "nm": "회사채 AA-",
+      "tag": "3년",
+      "v": "4.333%",
+      "d": -0.025,
+      "when": "12/8 기준"
+    },
+    {
+      "nm": "코픽스",
+      "tag": "신규취급",
+      "v": "3.620%",
+      "d": 0.19,
+      "when": "11/16 공시 · 대출금리 기준"
+    },
+    {
+      "nm": "콜금리",
+      "v": "3.114%",
+      "d": -0.139,
+      "when": "12/8 기준"
+    }
+  ],
+  "news": [
+    {
+      "k": "증시",
+      "t": "코스피 5,260 마감, 외국인·기관 동반 매도",
+      "s": "다음 금융·비즈니스포스트",
+      "pts": [
+        "코스피는 12/9 장 마감 기준 5,260.88로 전날보다 67.53포인트(1.27%) 내렸다. FOMC 결과를 앞둔 경계감으로 87포인트 넘게 하락 출발한 뒤 낙폭을 줄였다.",
+        "투자자별로는 개인이 3,440억원 순매수했고, 외국인(-9,209억원)과 기관(-3,722억원)이 순매도했다.",
+        "코스닥은 724.63(-0.67%), 코스피200은 808.73(-1.65%)으로 마감했다."
+      ]
+    },
+    {
+      "k": "증시",
+      "t": "JP모건, 내년 코스피 전망치 12,500 → 7,200 대폭 하향",
+      "s": "연합뉴스·폴리뉴스·국제신문",
+      "pts": [
+        "JP모건이 2027년 코스피 기본 전망을 12,500에서 7,200으로 약 42% 낮췄다.",
+        "강세 시나리오는 15,000→9,000, 약세 시나리오는 8,000→5,000으로 함께 내렸다.",
+        "AI 성장성은 긍정적으로 봤지만, 높은 변동성과 개인 투자심리 위축을 이유로 들었다."
+      ]
+    },
+    {
+      "k": "반도체",
+      "t": "\"AI 수요 둔화 우려에 메모리 슈퍼사이클 균열\" 블룸버그 보도",
+      "s": "연합뉴스·핀포인트뉴스",
+      "pts": [
+        "블룸버그는 AI 수요 둔화 우려로 메모리 반도체 호황에 금이 가고 있다고 보도했다.",
+        "번스타인 등 투자은행에서 메모리 가격 정점 분석이 나오고, D램·낸드 가격 상승세가 둔화할 것이란 전망이 이어진다.",
+        "삼성전자·SK하이닉스 비중이 큰 코스피에는 부담 요인이다."
+      ]
+    },
+    {
+      "k": "경기",
+      "t": "명목 GDP 47년 만에 최고 증가, 그런데 소비는 뒷걸음",
+      "s": "문화일보·이투데이·중앙일보",
+      "pts": [
+        "3분기 명목 GDP가 1년 전보다 29.7% 늘어 1979년 이후 가장 높은 증가율을 기록했다. 실질 성장률도 1.1%로 속보치보다 0.1%p 올랐다.",
+        "반도체 수출과 설비투자가 성장을 끌었다.",
+        "반면 민간소비는 4년 6개월 만에 가장 부진했고 가계소득 증가는 미미했다. 지표는 좋은데 체감 소비는 약한 상황이다."
+      ]
+    },
+    {
+      "k": "물가",
+      "t": "하이트진로 소주값 동결, 롯데칠성·지역 소주도 따라갈 가능성",
+      "s": "뉴스1·조선비즈",
+      "pts": [
+        "하이트진로가 정부의 주류 과세 기준 개편을 앞두고 당분간 소주 출고가를 올리지 않기로 했다.",
+        "원부자재·물류비 부담은 있지만, 롯데칠성과 지역 소주업체도 동결 기조를 따를 가능성이 거론된다.",
+        "내년부터 소주에 붙는 세금 부담이 줄어들 예정이다."
+      ]
+    },
+    {
+      "k": "사회",
+      "t": "철도 총파업 D-1, 노사 막판 교섭 진행",
+      "s": "뉴스1·뉴시스·아시아타임즈",
+      "pts": [
+        "철도노조는 10일(목) 오전 9시부터 무기한 총파업을 예고했고, 9일 막판 교섭이 예정돼 있다.",
+        "노조는 전날 4차 본교섭을 2시간 만에 중단했다. 쟁점은 승진제도·보상체계 개편이다. 경기도 등 지자체는 버스·경전철을 늘리는 비상수송대책을 가동했다.",
+        "실제로 파업하면 철도 대통합 후 첫 총파업이다. 코레일 전철과 KTX·SRT 이용객에게 영향이 있을 수 있다."
+      ]
+    }
+  ],
+  "cal": [
+    {
+      "d": "12/10(목)",
+      "t": "철도 파업 예고일",
+      "x": "노사 협상 결과에 따라 출퇴근 열차 운행 축소 가능"
+    },
+    {
+      "d": "12/10(목)",
+      "t": "미국 FOMC 금리 결정 발표",
+      "x": "한국시간 새벽, 결과에 따라 당일 코스피·환율 변동"
+    }
+  ],
+  "gym": [
+    "철도 파업이 확정되면 출퇴근 시간대 회원 지각·노쇼가 늘 수 있다. 수업 회원에게 미리 안내 문자를 보내 두면 좋다.",
+    "기준금리 인상으로 주담대 변동금리가 연 6.5%를 넘었다는 보도가 나왔다. 회원들의 지출 여력이 줄 수 있으니 할부·월 단위 결제 상품을 앞세우는 게 좋다.",
+    "소비 부진 기사가 이어진다. 기존 회원 재등록·추천 이벤트로 신규보다 이탈 방지에 무게를 두는 시점이다."
+  ],
+  "src": "출처: Google Finance(환율·원자재·비트코인), 다음 금융(코스피·코스피200·코스닥 장 마감 확정, 금리표는 각 기관 공시), 다음 뉴스. 미국 지수·VIX·금리는 12월 8일 기준 유지(미국 12/9 장은 한국시간 10일 새벽 마감). 수집 12월 9일 15:36."
+}
+</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cls=n=>n>0?'up':n<0?'dn':'flat';
+const arrow=n=>n>0?'▲':n<0?'▼':'–';
+const fmt=(n,dig)=>Math.abs(n).toLocaleString('ko-KR',{minimumFractionDigits:dig,maximumFractionDigits:dig});
+const chg=r=>`${arrow(r.p)} ${fmt(r.d,2)}${r.dUnit?esc(r.dUnit):''} (${r.p>0?'+':r.p<0?'-':''}${fmt(r.p,2)}%)`;
+
+$('stamp').textContent=D.asOf;
+
+// 알림 배지: 이 기기에서 아직 '확인' 안 한 업데이트면 빨간 숫자·NEW·알림 카드 표시
+const KEY='mb-seen', A=D.alert||{pts:[]};
+let seen=null;try{seen=localStorage.getItem(KEY);}catch(e){}
+const unseen=!!D.updatedAt&&seen!==D.updatedAt&&A.pts.length>0;
+const baseTitle=document.title;
+$('ntitle').textContent=A.title||'새 업데이트';
+$('ntime').textContent=D.asOf;
+$('npts').innerHTML=A.pts.map(p=>`<li>${esc(p)}</li>`).join('');
+(A.sections||[]).forEach(id=>{const h=document.querySelector('#'+CSS.escape(id)+' h2');if(h)h.insertAdjacentHTML('beforeend','<span class="new">NEW</span>');});
+const setOpen=o=>{$('notice').hidden=!o;$('bell').setAttribute('aria-expanded',o);};
+const setUnseen=u=>{
+  $('badge').hidden=!u;$('badge').textContent=A.pts.length;
+  document.querySelectorAll('.new').forEach(n=>n.hidden=!u);
+  $('ok').hidden=!u;
+  document.title=u?`(${A.pts.length}) ${baseTitle}`:baseTitle;
+};
+setUnseen(unseen);setOpen(unseen);
+$('bell').addEventListener('click',()=>setOpen($('notice').hidden));
+$('ok').addEventListener('click',()=>{try{localStorage.setItem(KEY,D.updatedAt);}catch(e){}setUnseen(false);setOpen(false);});
+$('headline').textContent=D.headline;
+$('lede').textContent=D.lede;
+$('src').textContent=D.src;
+
+$('key').innerHTML=D.key.map(r=>`<div class="bigrow"><span class="nm">${esc(r.nm)}</span><span class="v">${esc(r.v)}</span><span class="when">${esc(r.when)}</span><span class="ch ${cls(r.p)}">${chg(r)}</span></div>`).join('');
+$('board').innerHTML=D.board.map(r=>`<div class="tile"><div class="nm">${esc(r.nm)}${r.tag?`<span class="tag">${esc(r.tag)}</span>`:''}</div><div class="v">${esc(r.v)}</div><div class="ch ${cls(r.p)}">${chg(r)}</div><div class="when">${esc(r.when)}</div></div>`).join('');
+$('ratesub').textContent=D.ratesub;
+$('rates').innerHTML=D.rates.map(r=>`<div class="tile"><div class="nm">${esc(r.nm)}${r.tag?`<span class="tag">${esc(r.tag)}</span>`:''}</div><div class="v">${esc(r.v)}</div><div class="ch ${cls(r.d)}">${r.d?`${arrow(r.d)} ${Math.abs(r.d).toLocaleString('ko-KR',{minimumFractionDigits:2,maximumFractionDigits:3})}%p`:'– 변동 없음'}</div><div class="when">${esc(r.when)}</div></div>`).join('');
+$('news').innerHTML=D.news.map(n=>`<li><span class="k">${esc(n.k)}</span><span class="t">${esc(n.t)}</span>${n.pts?`<ul class="pts">${n.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}<span class="s">${esc(n.s)}</span></li>`).join('');
+$('cal').innerHTML=D.cal.map(c=>`<li><span class="d">${esc(c.d)}</span><span>${esc(c.t)}<span class="x">${esc(c.x)}</span></span></li>`).join('');
+$('gym').innerHTML=D.gym.map(g=>`<li>${esc(g)}</li>`).join('');
+
+const K=D.kospi, first=K[0][1], last=K[K.length-1][1];
+const tot=(last-first)/first*100;
+$('chartsub').innerHTML=`${esc(K[0][0])}부터 ${esc(K[K.length-1][0])}까지 일별 종가 · 기간 등락 <b class="${cls(tot)}">${tot>0?'+':''}${tot.toFixed(1)}%</b>`;
+
+const svg=$('svg'), fig=$('fig'), tip=$('tip');
+let pts=[];
+const draw=()=>{
+  const W=fig.clientWidth,H=fig.clientHeight;if(!W||!H)return;
+  const narrow=W<520, m={l:narrow?44:54,r:narrow?58:78,t:16,b:28};
+  const vals=K.map(k=>k[1]);
+  let lo=Math.min(...vals),hi=Math.max(...vals);
+  const step=hi-lo>800?200:100;lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;
+  const x=i=>m.l+i*(W-m.l-m.r)/(K.length-1), y=v=>m.t+(hi-v)*(H-m.t-m.b)/(hi-lo);
+  pts=K.map((k,i)=>[x(i),y(k[1])]);
+  let g='';
+  for(let v=lo;v<=hi;v+=step){g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end">${v.toLocaleString('ko-KR')}</text>`;}
+  K.forEach((k,i)=>{if(narrow?i%3===0||i===K.length-1:i%2===0||i===K.length-1)g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${esc(k[0])}</text>`;});
+  const path=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+  const area=path+`L${pts[pts.length-1][0]} ${H-m.b}L${pts[0][0]} ${H-m.b}Z`;
+  const lp=pts[pts.length-1], c=cls(D.key[0].p);
+  g+=`<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ink)" stop-opacity=".12"/><stop offset="1" stop-color="var(--ink)" stop-opacity="0"/></linearGradient></defs>`;
+  g+=`<path d="${area}" fill="url(#ga)"/><path id="line" d="${path}" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"/>`;
+  g+=`<circle cx="${lp[0]}" cy="${lp[1]}" r="5.5" fill="var(--${c})" stroke="var(--bg)" stroke-width="2"/>`;
+  g+=`<text x="${lp[0]+10}" y="${lp[1]+5}" style="font-weight:800;font-size:14px;fill:var(--${c});paint-order:stroke;stroke:var(--bg);stroke-width:4px">${last.toLocaleString('ko-KR')}</text>`;
+  g+=`<line id="hair" x1="0" x2="0" y1="${m.t}" y2="${H-m.b}" stroke="var(--mute)" stroke-dasharray="3 3" opacity="0"/>`;
+  svg.innerHTML=g;
+  const ln=svg.querySelector('#line'),len=ln.getTotalLength();
+  ln.style.setProperty('--len',len);ln.style.strokeDasharray=len;
+  if(!draw.done){ln.style.animation='draw 1.1s ease-out';draw.done=1;}
+};
+const ro=new ResizeObserver(draw);ro.observe(fig);
+
+const move=e=>{
+  if(!pts.length)return;
+  const r=fig.getBoundingClientRect(),px=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
+  let i=0;pts.forEach((p,j)=>{if(Math.abs(p[0]-px)<Math.abs(pts[i][0]-px))i=j;});
+  const prev=i?K[i-1][1]:null, d=prev?(K[i][1]-prev)/prev*100:null;
+  tip.textContent=`${K[i][0]}  ${K[i][1].toLocaleString('ko-KR')}${d===null?'':`  (${d>0?'+':''}${d.toFixed(2)}%)`}`;
+  tip.style.left=Math.min(Math.max(pts[i][0],70),r.width-70)+'px';tip.style.top=pts[i][1]+'px';tip.style.opacity=1;
+  const h=svg.querySelector('#hair');if(h){h.setAttribute('x1',pts[i][0]);h.setAttribute('x2',pts[i][0]);h.setAttribute('opacity',1);}
+};
+const hide=()=>{tip.style.opacity=0;const h=svg.querySelector('#hair');if(h)h.setAttribute('opacity',0);};
+fig.addEventListener('pointermove',move);fig.addEventListener('touchstart',move,{passive:true});fig.addEventListener('pointerleave',hide);
+}
+</script>
+<script src="pwa.js"></script>
+</body>
+</html>
