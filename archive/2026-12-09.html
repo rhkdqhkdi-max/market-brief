@@ -2,7 +2,7 @@
 <html lang="ko" data-archive>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <script>try{var t=localStorage.getItem("mb-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>오늘의 시장 브리핑</title>
 <meta name="claude:search" content="매일 아침 보는 시장 브리핑 대시보드. 코스피·코스닥·나스닥·S&amp;P500·다우 지수와 환율, 유가, 금, 비트코인을 등락 색과 함께 보여 주고, 코스피 최근 흐름 차트와 오늘의 경제 뉴스, 이번 주 일정을 한 페이지에 정리하고, 맨 아래에서 브리핑 내용을 Claude에게 질문할 수 있다. 증권 앱 시세판이나 경제신문 마켓면과 비슷한 모습이다.">
@@ -111,7 +111,8 @@ body,.tile,.bell,.chip,.askf textarea{transition:background-color .2s,color .2s,
 .nav a:hover,.nav a.on{color:var(--ink);border-bottom-color:var(--ink)}
 .nav a:focus-visible{outline:2px solid var(--up);outline-offset:-2px}
 #kospi-chart,#rank-sec,#rates-sec,#news-sec,#cal-sec,#ask{scroll-margin-top:56px}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+input,textarea,select{font-size:16px!important}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 /* 갱신 안 됨·지난 기록 안내 */
 .stale{margin:14px 0 4px;padding:12px 16px;border-radius:12px;border:1.5px solid #e8a317;background:color-mix(in srgb,#e8a317 14%,var(--bg));font-size:15px}
@@ -6911,6 +6912,7 @@ html{scroll-behavior:smooth}
   }
 }
 </script>
+<script>["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));</script>
 <script>
 {
 const D=JSON.parse(document.getElementById('data').textContent);
