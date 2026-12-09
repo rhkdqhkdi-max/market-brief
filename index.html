@@ -143,6 +143,7 @@ html{scroll-behavior:smooth}
 .wxsel select:focus-visible{outline:2px solid var(--up);outline-offset:1px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* 뉴스 분류 */
+.nf{margin:8px 0 0}
 .news .k.kl{background:color-mix(in srgb,#13804a 14%,var(--bg));color:light-dark(#13804a,#4cc38a)}
 /* 날씨 시간별·주간 */
 .wxtabs{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:12px 0 8px}
@@ -222,7 +223,7 @@ html{scroll-behavior:smooth}
   <section class="cols">
     <div class="sec" id="news-sec">
       <h2>오늘 볼 뉴스</h2>
-      <p class="sub">경제와 생활(날씨·교통·건강·물가) 중 오늘 꼭 알아야 할 것만 추렸다.</p>
+      <div class="seg nf" id="nf" role="group" aria-label="뉴스 분류" hidden><button type="button" data-f="all">전체</button><button type="button" data-f="eco">경제</button><button type="button" data-f="life">생활</button></div>
       <ul class="news" id="news"></ul>
           </div>
     <div class="sec" id="cal-sec">
@@ -477,30 +478,6 @@ html{scroll-behavior:smooth}
   ],
   "news": [
     {
-      "life": true,
-      "k": "날씨",
-      "t": "내일(10일) 전국 비·눈, 강원 산지 30cm 넘는 폭설",
-      "s": "뉴시스·KBS·연합뉴스TV",
-      "u": "https://v.daum.net/v/20261209172527433",
-      "pts": [
-        "10일 전국 대부분에 비가 오고, 기온이 낮은 수도권 일부와 강원 내륙·산지, 충북 북부 등에는 눈이 섞이겠다.",
-        "강원 중·북부 산지는 11일 아침까지 30cm 이상 눈이 쌓이는 곳이 있어 대설특보가 내려졌다.",
-        "서울은 아침 3도, 낮 6도이고 비는 10일 밤부터 그친다. 다음 주부터는 아침 기온이 영하로 떨어진다."
-      ]
-    },
-    {
-      "k": "교통",
-      "t": "내일 오전 9시 철도 파업 예고, KTX·수도권 전철 줄여 운행",
-      "s": "뉴스1·파이낸셜뉴스·한국경제TV",
-      "u": "https://v.daum.net/v/20261209173054725",
-      "pts": [
-        "철도노조가 10일 오전 9시부터 무기한 총파업을 예고했고, 9일 막판 교섭은 본교섭을 다시 열지 못했다.",
-        "파업하면 KTX는 평시의 77.1%, 수도권 전철은 75.4%만 운행한다. 출근 시간대는 90% 이상을 유지하고 버스·지하철은 늘려 운행한다.",
-        "같은 날 전국에 비 예보가 있어 출퇴근이 평소보다 늦어질 수 있다."
-      ],
-      "life": true
-    },
-    {
       "k": "증시",
       "t": "코스피 5,260 마감, 외국인·기관 동반 매도",
       "s": "다음 금융·비즈니스포스트",
@@ -512,28 +489,26 @@ html{scroll-behavior:smooth}
       "u": "https://v.daum.net/v/20261209154838358"
     },
     {
-      "k": "물가",
-      "t": "이상고온에 딸기·귤 등 겨울 먹거리 수급 우려",
-      "s": "뉴시스·서울경제·세계비즈",
-      "u": "https://v.daum.net/v/20261209153320477",
+      "k": "증시",
+      "t": "JP모건, 내년 코스피 전망치 12,500 → 7,200 대폭 하향",
+      "s": "연합뉴스·폴리뉴스·국제신문",
       "pts": [
-        "슈퍼 엘니뇨와 12월 이상고온으로 딸기·감귤 같은 겨울 제철 과일 수급에 대한 걱정이 커지고 있다.",
-        "대형마트 등 유통업계는 산지와 품종을 바꾸고 물량을 미리 확보하는 식으로 대응하고 있다.",
-        "포근한 날씨로 난방비 부담은 덜 수 있지만 밥상 물가는 오를 수 있다는 분석이 나온다."
+        "JP모건이 2027년 코스피 기본 전망을 12,500에서 7,200으로 약 42% 낮췄다.",
+        "강세 시나리오는 15,000→9,000, 약세 시나리오는 8,000→5,000으로 함께 내렸다.",
+        "AI 성장성은 긍정적으로 봤지만, 높은 변동성과 개인 투자심리 위축을 이유로 들었다."
       ],
-      "life": true
+      "u": "https://v.daum.net/v/20261208191123771"
     },
     {
-      "k": "건강",
-      "t": "독감·감기 바이러스 동시 유행, 영아는 RSV도 주의",
-      "s": "KBS·스포츠조선·당진시대",
-      "u": "https://v.daum.net/v/20261209110726777",
+      "k": "반도체",
+      "t": "\"AI 수요 둔화 우려에 메모리 슈퍼사이클 균열\" 블룸버그 보도",
+      "s": "연합뉴스·핀포인트뉴스",
       "pts": [
-        "제주 보건환경연구원 검사에서 최근 인플루엔자 검출률은 33%, 감기를 일으키는 리노바이러스는 39%로 함께 유행하고 있다.",
-        "지자체들은 아직 접종하지 않은 시민에게 독감·코로나19 예방접종을 서둘러 달라고 당부했다.",
-        "영아에게는 RSV(호흡기세포융합바이러스)가 입원까지 이어질 수 있어 예방 항체주사가 권고된다."
+        "블룸버그는 AI 수요 둔화 우려로 메모리 반도체 호황에 금이 가고 있다고 보도했다.",
+        "번스타인 등 투자은행에서 메모리 가격 정점 분석이 나오고, D램·낸드 가격 상승세가 둔화할 것이란 전망이 이어진다.",
+        "삼성전자·SK하이닉스 비중이 큰 코스피에는 부담 요인이다."
       ],
-      "life": true
+      "u": "https://v.daum.net/v/20261209133900631"
     },
     {
       "k": "경기",
@@ -547,15 +522,26 @@ html{scroll-behavior:smooth}
       "u": "https://v.daum.net/v/20261209173329883"
     },
     {
-      "k": "증시",
-      "t": "JP모건, 내년 코스피 전망치 12,500 → 7,200 대폭 하향",
-      "s": "연합뉴스·폴리뉴스·국제신문",
+      "k": "물가",
+      "t": "하이트진로 소주값 동결, 롯데칠성·지역 소주도 따라갈 가능성",
+      "s": "뉴스1·조선비즈",
       "pts": [
-        "JP모건이 2027년 코스피 기본 전망을 12,500에서 7,200으로 약 42% 낮췄다.",
-        "강세 시나리오는 15,000→9,000, 약세 시나리오는 8,000→5,000으로 함께 내렸다.",
-        "AI 성장성은 긍정적으로 봤지만, 높은 변동성과 개인 투자심리 위축을 이유로 들었다."
+        "하이트진로가 정부의 주류 과세 기준 개편을 앞두고 당분간 소주 출고가를 올리지 않기로 했다.",
+        "원부자재·물류비 부담은 있지만, 롯데칠성과 지역 소주업체도 동결 기조를 따를 가능성이 거론된다.",
+        "내년부터 소주에 붙는 세금 부담이 줄어들 예정이다."
       ],
-      "u": "https://v.daum.net/v/20261208191123771"
+      "u": "https://v.daum.net/v/20261209114404034"
+    },
+    {
+      "k": "사회",
+      "t": "철도 총파업 D-1, 노사 막판 교섭 진행",
+      "s": "뉴스1·뉴시스·아시아타임즈",
+      "pts": [
+        "철도노조는 10일(목) 오전 9시부터 무기한 총파업을 예고했고, 9일 막판 교섭이 예정돼 있다.",
+        "노조는 전날 4차 본교섭을 2시간 만에 중단했다. 쟁점은 승진제도·보상체계 개편이다. 경기도 등 지자체는 버스·경전철을 늘리는 비상수송대책을 가동했다.",
+        "실제로 파업하면 철도 대통합 후 첫 총파업이다. 코레일 전철과 KTX·SRT 이용객에게 영향이 있을 수 있다."
+      ],
+      "u": "https://v.daum.net/v/20261209171732026"
     }
   ],
   "cal": [
@@ -4662,7 +4648,53 @@ html{scroll-behavior:smooth}
         ]
       ]
     }
-  }
+  },
+  "life": [
+    {
+      "k": "교통",
+      "t": "내일(10일) 오전 9시 철도 파업 예고, 출퇴근 열차 줄어든다",
+      "s": "뉴스1·파이낸셜뉴스·한국경제TV",
+      "u": "https://v.daum.net/v/20261209173054725",
+      "pts": [
+        "철도노조가 10일 오전 9시부터 무기한 총파업을 예고했고, 9일 막판 교섭은 본교섭을 다시 열지 못했다.",
+        "파업하면 KTX는 평시의 77.1%, 수도권 전철은 75.4%만 운행한다. 출근 시간대는 90% 이상을 유지할 계획이다.",
+        "서울시 등은 버스·지하철을 늘려 운행하는 비상수송체제에 들어갔다."
+      ]
+    },
+    {
+      "k": "지원",
+      "t": "디지털 온누리상품권 10일부터 10% 할인 판매",
+      "s": "정책브리핑·동아일보·전라일보",
+      "u": "https://v.daum.net/v/20261209171027727",
+      "pts": [
+        "중소벤처기업부가 12월 10일부터 31일까지 디지털 온누리상품권 할인율을 7%에서 10%로 올린다.",
+        "1인당 한도는 100만원이고, 디지털 온누리 앱에서 사면 할인이 자동으로 적용돼 따로 신청할 필요가 없다.",
+        "특별 할인 한도를 다 쓴 뒤에는 남은 일반 한도에서 7% 할인을 받을 수 있다."
+      ]
+    },
+    {
+      "k": "건강",
+      "t": "독감·감기 바이러스 동시 유행, 영아는 RSV도 주의",
+      "s": "KBS·스포츠조선·당진시대",
+      "u": "https://v.daum.net/v/20261209110726777",
+      "pts": [
+        "제주 보건환경연구원 검사에서 최근 인플루엔자 검출률은 33%, 감기를 일으키는 리노바이러스는 39%로 함께 유행하고 있다.",
+        "지자체들은 아직 접종하지 않은 시민에게 독감·코로나19 예방접종을 서둘러 달라고 당부했다.",
+        "영아에게는 RSV(호흡기세포융합바이러스)가 입원까지 이어질 수 있어 예방 항체주사가 권고된다."
+      ]
+    },
+    {
+      "k": "물가",
+      "t": "이상고온에 딸기·귤 등 겨울 먹거리 수급 우려",
+      "s": "뉴시스·서울경제·세계비즈",
+      "u": "https://v.daum.net/v/20261209153320477",
+      "pts": [
+        "슈퍼 엘니뇨와 12월 이상고온으로 딸기·감귤 같은 겨울 제철 과일 수급에 대한 걱정이 커지고 있다.",
+        "대형마트 등 유통업계는 산지와 품종을 바꾸고 물량을 미리 확보하는 식으로 대응하고 있다.",
+        "포근한 날씨로 난방비 부담은 덜 수 있지만 밥상 물가는 오를 수 있다는 분석이 나온다."
+      ]
+    }
+  ]
 }
 </script>
 <script>
@@ -4717,6 +4749,13 @@ $('ratesub').textContent=D.ratesub;
 $('rates').innerHTML=D.rates.map(r=>`<div class="tile"><div class="nm">${esc(r.nm)}${r.tag?`<span class="tag">${esc(r.tag)}</span>`:''}</div><div class="v">${esc(r.v)}</div><div class="ch ${cls(r.d)}">${r.d?`${arrow(r.d)} ${Math.abs(r.d).toLocaleString('ko-KR',{minimumFractionDigits:2,maximumFractionDigits:3})}%p`:'– 변동 없음'}</div><div class="when">${esc(r.when)}</div></div>`).join('');
 const newsLi=n=>`<li data-f="${n.life?'life':'eco'}"><span class="k${n.life?' kl':''}">${n.life?'생활':esc(n.k)}</span>${/^https:\/\//.test(n.u||'')?`<a class="t" href="${esc(n.u)}" target="_blank" rel="noopener">${esc(n.t)}</a>`:`<span class="t">${esc(n.t)}</span>`}${n.pts?`<ul class="pts">${n.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}<span class="s">${n.life?esc(n.k)+' · ':''}${esc(n.s)}</span></li>`;
 $('news').innerHTML=D.news.map(newsLi).join('');
+if(D.life&&D.life.length){
+  $('news').insertAdjacentHTML('beforeend',D.life.map(n=>newsLi({...n,life:1})).join(''));
+  const nf=$('nf'),fb=[...nf.querySelectorAll('button')];let f='all';try{f=localStorage.getItem('mb-newsf')||'all'}catch(e){}
+  const apply=()=>{fb.forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f));document.querySelectorAll('#news>li').forEach(li=>li.hidden=f!=='all'&&li.dataset.f!==f);try{localStorage.setItem('mb-newsf',f)}catch(e){}};
+  fb.forEach(b=>b.addEventListener('click',()=>{f=b.dataset.f;apply();}));
+  nf.hidden=false;apply();
+}
 $('cal').innerHTML=D.cal.map(c=>`<li><span class="d">${esc(c.d)}</span><span>${esc(c.t)}<span class="x">${esc(c.x)}</span></span></li>`).join('');
 $('gym').innerHTML=D.gym.map(g=>`<li>${esc(g)}</li>`).join('');
 // 날씨·미세먼지: 전국 주요 지역 중 골라 보기(고른 지역은 폰에 기억)
@@ -4816,7 +4855,7 @@ const log=$('log'),qEl=$('q'),sendBtn=$('send'),note=$('asknote'),chips=[...docu
 const hist=[];let sample=null,busy=false;
 const add=(cls,text)=>{const d=document.createElement('div');d.className='msg '+cls;d.textContent=text;log.appendChild(d);return d;};
 const setBusy=b=>{busy=b;sendBtn.disabled=b;chips.forEach(c=>c.disabled=b);};
-const context=()=>JSON.stringify({기준:D.asOf,제목:D.headline,요약:D.lede,핵심지표:D.key,시세판:D.board,차트:D.charts||D.kospi,날씨:D.weather,금리요약:D.ratesub,금리:D.rates,뉴스:D.news,일정:D.cal,헬스장체크:D.gym,출처:D.src});
+const context=()=>JSON.stringify({기준:D.asOf,제목:D.headline,요약:D.lede,핵심지표:D.key,시세판:D.board,차트:D.charts||D.kospi,날씨:D.weather,금리요약:D.ratesub,금리:D.rates,뉴스:D.news,생활뉴스:D.life,일정:D.cal,헬스장체크:D.gym,출처:D.src});
 const SYS='너는 \'오늘의 시장 브리핑\' 대시보드의 질문 도우미다. 읽는 사람은 서울 교대역 헬스장 지점장과 직원·지인이다.\n'+
  '규칙: 한국어로, 문장은 \'~다.\'로 끝낸다. 6문장 안팎으로 짧고 쉽게. 마크다운 기호(#, **, 표)는 쓰지 말고 줄바꿈과 \'- \' 목록만 쓴다.\n'+
  '아래 브리핑 데이터를 우선 근거로 쓰고, 숫자를 말할 땐 기준 시각을 함께 말한다. 데이터에 없는 최신 사실은 모른다고 말하고 일반 지식은 일반론이라고 밝힌다.\n'+
