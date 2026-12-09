@@ -123,7 +123,7 @@ body,.tile,.bell,.chip,.askf textarea{transition:background-color .2s,color .2s,
 .nav a{flex:none;padding:12px 12px 10px;font-size:14px;font-weight:700;color:var(--mute);text-decoration:none;border-bottom:2px solid transparent}
 .nav a:hover,.nav a.on{color:var(--ink);border-bottom-color:var(--ink)}
 .nav a:focus-visible{outline:2px solid var(--up);outline-offset:-2px}
-#kospi-chart,#rates-sec,#news-sec,#life-sec,#cal-sec,#ask{scroll-margin-top:56px}
+#kospi-chart,#rates-sec,#news-sec,#cal-sec,#ask{scroll-margin-top:56px}
 html{scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 /* 갱신 안 됨·지난 기록 안내 */
@@ -142,6 +142,9 @@ html{scroll-behavior:smooth}
 .wxsel select{margin:8px 0 2px;min-height:40px;padding:0 34px 0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:700 15px Pretendard,system-ui,sans-serif;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 17px) 18px,calc(100% - 12px) 18px;background-size:5px 5px;background-repeat:no-repeat;cursor:pointer}
 .wxsel select:focus-visible{outline:2px solid var(--up);outline-offset:1px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* 뉴스 분류 */
+.nf{margin:8px 0 0}
+.news .k.kl{background:color-mix(in srgb,#13804a 14%,var(--bg));color:light-dark(#13804a,#4cc38a)}
 /* 날씨 시간별·주간 */
 .wxtabs{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:12px 0 8px}
 .wxtabs button{min-height:34px;padding:0 14px;border:0;background:var(--bg);color:var(--mute);font:700 13px Pretendard,system-ui,sans-serif;cursor:pointer}
@@ -192,7 +195,7 @@ html{scroll-behavior:smooth}
   <h1 id="headline"></h1>
   <p class="lede" id="lede"></p>
 </header>
-<nav class="nav" aria-label="바로가기"><div class="wrap in"><a href="#kospi-chart">시세</a><a href="#rates-sec">금리</a><a href="#news-sec">뉴스</a><a href="#life-sec" id="nav-life" hidden>생활</a><a href="#cal-sec">날씨·일정</a><a href="#ask" id="nav-ask">질문</a><a href="https://rhkdqhkdi-max.github.io/market-brief/archive/" target="_blank" rel="noopener">지난 브리핑</a></div></nav>
+<nav class="nav" aria-label="바로가기"><div class="wrap in"><a href="#kospi-chart">시세</a><a href="#rates-sec">금리</a><a href="#news-sec">뉴스</a><a href="#cal-sec">날씨·일정</a><a href="#ask" id="nav-ask">질문</a><a href="https://rhkdqhkdi-max.github.io/market-brief/archive/" target="_blank" rel="noopener">지난 브리핑</a></div></nav>
 
 <main class="wrap">
   <section class="hero">
@@ -220,9 +223,9 @@ html{scroll-behavior:smooth}
   <section class="cols">
     <div class="sec" id="news-sec">
       <h2>오늘 볼 뉴스</h2>
+      <div class="seg nf" id="nf" role="group" aria-label="뉴스 분류" hidden><button type="button" data-f="all">전체</button><button type="button" data-f="eco">경제</button><button type="button" data-f="life">생활</button></div>
       <ul class="news" id="news"></ul>
-      <div id="life-sec" hidden><h2 style="margin-top:30px">생활 뉴스</h2><p class="sub">교통·물가·건강·지원 정책처럼 일상과 회원 응대에 바로 쓰이는 소식이다.</p><ul class="news" id="life"></ul></div>
-    </div>
+          </div>
     <div class="sec" id="cal-sec">
       <div class="wx" id="weather" hidden></div>
       <h2>이번 주 일정</h2>
@@ -4744,9 +4747,15 @@ $('key').innerHTML=D.key.map(r=>`<div class="bigrow"><span class="nm">${esc(r.nm
 $('board').innerHTML=D.board.map(r=>`<div class="tile"><div class="nm">${esc(r.nm)}${r.tag?`<span class="tag">${esc(r.tag)}</span>`:''}</div><div class="v">${esc(r.v)}</div><div class="ch ${cls(r.p)}">${chg(r)}</div><div class="when">${esc(r.when)}</div></div>`).join('');
 $('ratesub').textContent=D.ratesub;
 $('rates').innerHTML=D.rates.map(r=>`<div class="tile"><div class="nm">${esc(r.nm)}${r.tag?`<span class="tag">${esc(r.tag)}</span>`:''}</div><div class="v">${esc(r.v)}</div><div class="ch ${cls(r.d)}">${r.d?`${arrow(r.d)} ${Math.abs(r.d).toLocaleString('ko-KR',{minimumFractionDigits:2,maximumFractionDigits:3})}%p`:'– 변동 없음'}</div><div class="when">${esc(r.when)}</div></div>`).join('');
-const newsLi=n=>`<li><span class="k">${esc(n.k)}</span>${/^https:\/\//.test(n.u||'')?`<a class="t" href="${esc(n.u)}" target="_blank" rel="noopener">${esc(n.t)}</a>`:`<span class="t">${esc(n.t)}</span>`}${n.pts?`<ul class="pts">${n.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}<span class="s">${esc(n.s)}</span></li>`;
+const newsLi=n=>`<li data-f="${n.life?'life':'eco'}"><span class="k${n.life?' kl':''}">${n.life?'생활':esc(n.k)}</span>${/^https:\/\//.test(n.u||'')?`<a class="t" href="${esc(n.u)}" target="_blank" rel="noopener">${esc(n.t)}</a>`:`<span class="t">${esc(n.t)}</span>`}${n.pts?`<ul class="pts">${n.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}<span class="s">${n.life?esc(n.k)+' · ':''}${esc(n.s)}</span></li>`;
 $('news').innerHTML=D.news.map(newsLi).join('');
-if(D.life&&D.life.length){$('life').innerHTML=D.life.map(newsLi).join('');$('life-sec').hidden=false;$('nav-life').hidden=false;}
+if(D.life&&D.life.length){
+  $('news').insertAdjacentHTML('beforeend',D.life.map(n=>newsLi({...n,life:1})).join(''));
+  const nf=$('nf'),fb=[...nf.querySelectorAll('button')];let f='all';try{f=localStorage.getItem('mb-newsf')||'all'}catch(e){}
+  const apply=()=>{fb.forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f));document.querySelectorAll('#news>li').forEach(li=>li.hidden=f!=='all'&&li.dataset.f!==f);try{localStorage.setItem('mb-newsf',f)}catch(e){}};
+  fb.forEach(b=>b.addEventListener('click',()=>{f=b.dataset.f;apply();}));
+  nf.hidden=false;apply();
+}
 $('cal').innerHTML=D.cal.map(c=>`<li><span class="d">${esc(c.d)}</span><span>${esc(c.t)}<span class="x">${esc(c.x)}</span></span></li>`).join('');
 $('gym').innerHTML=D.gym.map(g=>`<li>${esc(g)}</li>`).join('');
 // 날씨·미세먼지: 전국 주요 지역 중 골라 보기(고른 지역은 폰에 기억)
