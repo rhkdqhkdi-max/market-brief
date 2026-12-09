@@ -11,14 +11,20 @@
   document.head.appendChild(st);
   const card = document.createElement('div');
   card.className = 'pwa'; card.hidden = true;
-  card.innerHTML = '<b>휴대폰 아이콘 알림</b><p id="pwa-msg"></p><textarea id="pwa-sub" readonly hidden></textarea><button id="pwa-on" class="ok" type="button">알림 켜기</button><button id="pwa-copy" class="ok" type="button" hidden>코드 복사</button>';
+  card.innerHTML = '<b>휴대폰 아이콘 알림</b><p id="pwa-msg"></p><textarea id="pwa-sub" readonly hidden></textarea><button id="pwa-on" class="ok" type="button">알림 켜기</button><button id="pwa-share" class="ok" type="button" hidden>지점장에게 보내기</button><button id="pwa-copy" class="ok" type="button" hidden>코드 복사</button>';
   document.querySelector('header').appendChild(card);
   const $ = id => document.getElementById(id);
   const msg = t => { $('pwa-msg').textContent = t; card.hidden = false; };
   const showSub = s => {
     $('pwa-sub').value = JSON.stringify(s); $('pwa-sub').hidden = false; $('pwa-copy').hidden = false; $('pwa-on').hidden = true;
-    msg('알림이 켜졌다. 아래 코드를 복사해서 클로드에게 한 번만 보내 주면, 매일 아침 갱신 때 아이콘에 숫자가 뜬다.');
+    $('pwa-share').hidden = !navigator.share;
+    msg(navigator.share ? '알림이 켜졌다. "지점장에게 보내기"를 눌러 카카오톡으로 코드를 한 번만 보내 주면, 등록 후 매일 아침 아이콘에 숫자가 뜬다.' : '알림이 켜졌다. 아래 코드를 복사해서 지점장에게 한 번만 보내 주면, 등록 후 매일 아침 아이콘에 숫자가 뜬다.');
   };
+  $('pwa-share').addEventListener('click', () => {
+    navigator.share({ title: '시장 브리핑 알림 코드', text: $('pwa-sub').value })
+      .then(() => { store('pwa-sent', '1'); msg('보냈다. 지점장이 등록하면 다음 아침 갱신부터 아이콘에 숫자가 뜬다.'); })
+      .catch(() => {});
+  });
   $('pwa-copy').addEventListener('click', () => {
     navigator.clipboard.writeText($('pwa-sub').value)
       .then(() => { store('pwa-sent', '1'); msg('복사됐다. 카카오톡 \'나와의 채팅\' 등으로 PC에 보내서 클로드에게 붙여 넣어 달라.'); })
